@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>易算 YiSuan</title>
+<style>
+:root{--bg:#1a1a1a;--card:#252525;--gold:#c9a96e;--text:#e0d5c1;--text2:#999;--accent:#5b8c5a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Serif SC','Source Han Serif SC','Songti SC',serif;background:var(--bg);color:var(--text);min-height:100vh}
+.container{max-width:520px;margin:0 auto;padding:16px}
+header{text-align:center;padding:32px 0 12px}
+header h1{font-size:32px;color:var(--gold);letter-spacing:8px;font-weight:400}
+header p{font-size:12px;color:var(--text2);letter-spacing:2px}
+.card{background:var(--card);border-radius:12px;padding:20px;margin:12px 0;border:1px solid #333}
+.card h3{font-size:15px;color:var(--gold);margin-bottom:12px;letter-spacing:2px;font-weight:400}
+label{display:block;font-size:13px;color:var(--text2);margin:8px 0 4px;letter-spacing:1px}
+input,textarea,select{width:100%;background:#1a1a1a;border:1px solid #444;border-radius:8px;color:var(--text);padding:10px 12px;font-size:15px;font-family:inherit;margin-bottom:4px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+textarea{height:70px;resize:none}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.btn{display:block;width:100%;padding:16px;border:none;border-radius:12px;font-size:18px;font-family:inherit;cursor:pointer;letter-spacing:4px;transition:all .3s;margin:16px 0}
+.btn-primary{background:linear-gradient(135deg,#8b6914,#c9a96e);color:#1a1a1a;font-weight:700}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,169,110,.3)}
+.btn-primary:disabled{opacity:.4;transform:none;cursor:not-allowed}
+.btn-small{width:auto;display:inline-block;padding:6px 14px;font-size:12px;letter-spacing:1px;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:6px;cursor:pointer;margin:4px 4px 0 0}
+.btn-small:hover{background:rgba(201,169,110,.1)}
+.question-tag{display:inline-block;padding:4px 10px;margin:2px;border-radius:12px;background:rgba(201,169,110,.15);color:var(--gold);font-size:12px;cursor:pointer;border:1px solid transparent}
+.question-tag.active{background:rgba(201,169,110,.3);border-color:var(--gold)}
+.question-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #333}
+.question-item span{flex:1;font-size:13px}
+.question-item button{background:none;border:none;color:#c0392b;cursor:pointer;font-size:16px}
+.result-card{background:var(--card);border-radius:12px;padding:24px;margin:12px 0;border:1px solid #333;display:none}
+.result-card.show{display:block;animation:fadeIn .6s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hex-symbol{font-size:72px;text-align:center;font-family:'Segoe UI Symbol',sans-serif}
+.hex-name{text-align:center;font-size:26px;color:var(--gold);letter-spacing:4px}
+.judgement{text-align:center;padding:12px;margin:12px 0;border-radius:8px;font-size:22px;letter-spacing:4px}
+.judgement.great{background:rgba(91,140,90,.2);color:#5b8c5a}
+.judgement.good{background:rgba(91,140,90,.1);color:#8fbc8f}
+.judgement.neutral{background:rgba(180,140,30,.1);color:#d4a017}
+.judgement.bad{background:rgba(192,57,43,.1);color:#e74c3c}
+.score{text-align:center;font-size:44px;color:var(--gold)}
+.score small{font-size:14px;color:var(--text2)}
+canvas{display:block;margin:12px auto;max-width:100%}
+.section{margin:12px 0;padding:12px;border-left:2px solid var(--gold);background:rgba(201,169,110,.05)}
+.section h4{font-size:14px;color:var(--gold);margin-bottom:6px}
+.section p{font-size:13px;line-height:1.8}
+.context-badge{display:inline-block;padding:3px 8px;margin:2px;border-radius:8px;font-size:11px;background:rgba(201,169,110,.1);color:var(--gold)}
+.spinner{display:none;text-align:center;padding:40px}
+.spinner.show{display:block}
+.spinner .dot{width:50px;height:50px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,var(--gold) 0%,transparent 70%);animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
+.tabs{display:flex;gap:4px;margin:8px 0}
+.tab{flex:1;padding:8px;text-align:center;background:#333;border-radius:8px;font-size:11px;cursor:pointer;color:var(--text2)}
+.tab.active{background:rgba(201,169,110,.2);color:var(--gold);border:1px solid var(--gold)}
+.collapse-header{cursor:pointer;color:var(--gold);padding:8px 0;border-bottom:1px solid #333;font-size:13px;letter-spacing:1px}
+.collapse-body{display:none;padding:8px 0}
+.collapse-body.open{display:block}
+.profile-summary{font-size:12px;color:var(--text2);line-height:1.8}
+.analysis-footer{text-align:center;padding:20px 0;color:var(--text2);font-size:11px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="container">
+<header><h1>易 算</h1><p>基于《易经》数理模型 · 个人情境综合推演</p></header>
+
+<!-- PROFILE CARD -->
+<div class="card">
+<h3>个人档案</h3>
+<p class="profile-summary" id="profileSummary">请填写以下信息（仅保存在您的设备中，不上传服务器）</p>
+<div class="collapse-header" onclick="toggleCollapse('profileDetail')">展开/收起档案详情 ▾</div>
+<div class="collapse-body" id="profileDetail">
+<div class="row">
+<div style="flex:1"><label>姓名</label><input id="pName" placeholder="可选"></div>
+</div>
+<div class="row">
+<div><label>出生日期</label><input type="date" id="pBirth"></div>
+<div><label>性别</label><select id="pGender"><option value="">--</option><option value="male">男</option><option value="female">女</option></select></div>
+</div>
+<div class="row">
+<div><label>籍贯</label><input id="pHometown" placeholder="如：广东广州"></div>
+<div><label>现居城市</label><input id="pCity" placeholder="如：上海"></div>
+</div>
+<label>学历</label><select id="pEducation"><option value="">--</option><option>高中及以下</option><option>本科</option><option>硕士</option><option>博士</option></select>
+<label>职业领域</label><input id="pCareer" placeholder="如：互联网/金融/教育/医疗/学生...">
+<label>工作年限</label><select id="pExperience"><option value="">--</option><option>在校学生</option><option>1-3年</option><option>3-10年</option><option>10-20年</option><option>20年以上</option></select>
+<label>性格特征</label>
+<div style="display:flex;flex-wrap:wrap;gap:4px">
+<span class="question-tag" onclick="toggleTag(this,'personality')">外向</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">内向</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">理性分析</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">直觉感受</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">冒险进取</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">稳健保守</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">果断</span>
+<span class="question-tag" onclick="toggleTag(this,'personality')">审慎</span>
+</div>
+<label>自我评价（简短）</label><textarea id="pSelfEval" placeholder="用几句话描述自己当前的状态和主要关注..."></textarea>
+<label>其他补充信息</label><textarea id="pExtra" placeholder="任何您认为重要的补充信息..."></textarea>
+</div>
+</div>
+
+<!-- QUESTIONS CARD -->
+<div class="card">
+<h3>您关心的问题</h3>
+<p style="font-size:12px;color:var(--text2);margin-bottom:8px">可以一次提出多个问题，系统将综合推演</p>
+<label>快速选择类别：</label>
+<div style="margin-bottom:8px">
+<span class="question-tag" onclick="addPresetQ('事业：')">💼 事业决策</span>
+<span class="question-tag" onclick="addPresetQ('感情：')">💕 感情关系</span>
+<span class="question-tag" onclick="addPresetQ('健康：')">🏥 健康关注</span>
+<span class="question-tag" onclick="addPresetQ('财运：')">💰 财运投资</span>
+<span class="question-tag" onclick="addPresetQ('学业：')">📚 学业发展</span>
+<span class="question-tag" onclick="addPresetQ('家庭：')">🏠 家庭事务</span>
+<span class="question-tag" onclick="addPresetQ('人际：')">🤝 人际关系</span>
+<span class="question-tag" onclick="addPresetQ('综合：')">🔮 综合运势</span>
+</div>
+<label>输入问题（每行一个问题）：</label>
+<textarea id="questionsInput" placeholder="例如：&#10;我该不该接受那份工作offer？&#10;今年适合买房吗？&#10;和合作伙伴的关系如何改善？" style="height:100px"></textarea>
+<p style="font-size:11px;color:var(--text2);margin-top:4px">可以留空，系统将基于您的档案生成个人综合运势</p>
+</div>
+
+<button class="btn btn-primary" onclick="startAnalysis()" id="startBtn">综合推演</button>
+
+<div class="spinner" id="spinner"><div class="dot"></div><p style="color:var(--text2);margin-top:12px">基于个人档案·当前形势·问题内容<br>进行三才综合推演...</p></div>
+
+<div class="result-card" id="resultCard"><div id="resultContent"></div></div>
+
+<div class="analysis-footer">
+<p>M=(S,A,I,T,V,γ) | S={0,1}⁶ | 天地人三才归约 | 五维评价</p>
+<p>所有数据仅存储在您的设备中</p>
+</div>
+</div>
+
+<script src="yisuan_engine.js"></script>
+</body>
+</html>
